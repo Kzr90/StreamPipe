@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="search_suggestion_insert">Put suggestion in search box</string>
+    <string name="feed_refresh_description">Refresh feed</string>
+    <string name="pp_previous">Previous</string>
+    <string name="pp_next">Next</string>
+    <string name="pp_rewind">Rewind</string>
+    <string name="pp_fast_forward">Fast forward</string>
+    <string name="pp_play_pause">Play or pause</string>
+    <string name="pp_chapters">Chapters</string>
+    <string name="pp_more">More options</string>
+    <string name="pp_fullscreen">Toggle fullscreen</string>
+    <string name="pp_rotate">Rotate screen</string>
+    <string name="pp_skip">Skip segment</string>
+    <string name="pp_unskip">Undo skip</string>
+    <string name="pp_choose_icon">Choose icon</string>
+    <string name="pp_expand">Show or hide</string>
+    <string name="about_credits_title" translatable="false">Credits</string>
+    <string name="about_credits" translatable="false">StreamPipe is a modified version of PipePipe 5.7.1 by InfinityLoop1308 and contributors, which is based on NewPipe by Team NewPipe and contributors.\n\nModified in 2026: new interface, name and icon.\n\nFree software under the GNU General Public License v3.0, without any warranty.</string>
+    <string name="about_original_source" translatable="false">Original source code</string>
+</resources>

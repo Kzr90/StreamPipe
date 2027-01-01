@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="ShapeAppearance.PipePipe.Thumbnail" parent="">
+        <item name="cornerFamily">rounded</item>
+        <item name="cornerSize">12dp</item>
+    </style>
+    <attr name="ppToolbarColor" format="color" />
+    <attr name="ppToolbarContentColor" format="color" />
+    <style name="PickerToolbarTheme" parent="ThemeOverlay.AppCompat.Dark.ActionBar" />
+    <style name="ShapeAppearance.PipePipe.Fab" parent="">
+        <item name="cornerFamily">rounded</item>
+        <item name="cornerSize">16dp</item>
+    </style>
+    <style name="Widget.PipePipe.Switch" parent="Widget.AppCompat.CompoundButton.Switch">
+        <item name="android:thumb">@drawable/pp_switch_thumb</item>
+        <item name="track">@drawable/pp_switch_track</item>
+        <item name="switchMinWidth">52dp</item>
+        <item name="showText">false</item>
+    </style>
+    <style name="Widget.PipePipe.PopupMenu" parent="Widget.AppCompat.PopupMenu">
+        <item name="android:popupBackground">@drawable/pp_popup_bg</item>
+    </style>
+    <style name="Widget.PipePipe.PopupMenu.Overflow" parent="Widget.AppCompat.PopupMenu.Overflow">
+        <item name="android:popupBackground">@drawable/pp_popup_bg</item>
+    </style>
+</resources>

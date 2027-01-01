@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout
+    android:gravity="center_vertical" xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:paddingStart="16dp"
+    android:paddingTop="0dp"
+    android:paddingEnd="4dp"
+    android:paddingBottom="0dp">
+
+    <org.schabi.newpipe.views.NewPipeTextView
+    android:fontFamily="sans-serif-medium"
+        android:id="@+id/header_title"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_weight="1"
+        android:ellipsize="end"
+        android:gravity="start|center_vertical"
+        android:maxLines="2"
+        android:minHeight="48dp"
+        android:textColor="?attr/colorAccent"
+        android:textSize="14sp"
+        android:textStyle="bold"
+        tools:text="Header" />
+
+    <ImageButton
+    android:tint="?attr/colorAccent"
+    android:scaleType="fitCenter"
+    android:padding="12dp"
+        android:id="@+id/header_menu_item"
+        android:contentDescription="@string/pp_more"
+        android:layout_width="48dp"
+        android:layout_height="48dp"
+        android:layout_marginStart="16dp"
+        android:background="?attr/selectableItemBackgroundBorderless"
+        tools:src="@drawable/ic_bookmark" />
+</LinearLayout>
