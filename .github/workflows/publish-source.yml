@@ -1,0 +1,35 @@
+name: Publish source
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Assemble full source and commit
+        run: |
+          get() {
+            git clone -q https://github.com/InfinityLoop1308/$1.git
+            git -C $1 checkout -q $2
+            git -C $1 submodule update --init --recursive
+          }
+          get PipePipeClient 994c63ddd3596e713557ba0db6caec796c705f24
+          get PipePipeExtractor 3f0e7424adbfa2656668c7055dcbfe7aa81f1b27
+          unzip -q ui-overlay.zip -d ov
+          cp -r ov/overlay/. PipePipeClient/
+          tr -d '\r' < ov/delete.txt | while read -r p; do
+            if [ -n "$p" ]; then rm -rf "PipePipeClient/$p"; fi
+          done
+          cp PipePipeClient/LICENSE LICENSE
+          rm -rf ov ui-overlay.zip
+          find PipePipeClient PipePipeExtractor \( -name .git -o -name .github -o -name .gitmodules \) -prune -exec rm -rf {} +
+          if find . -name '*.jks' -o -name '*.keystore' -o -name 'keystore.properties' | grep .; then
+            echo "Key file found, stopping"; exit 1
+          fi
+          git config user.name "github-actions"
+          git config user.email "github-actions@users.noreply.github.com"
+          git add -f -A
+          git commit -qm "Add StreamPipe 1.2.0 source code"
+          git push
