@@ -1,5 +1,7 @@
 # StreamPipe
 
+[![Get it on Orion Store](https://raw.githubusercontent.com/RookieEnough/Orion-Store/main/assets/orion-badge.png)](https://rookieenough.github.io/Orion-Data/app/?id=streampipe)
+
 StreamPipe is a free and open-source Android app for browsing and playing videos from YouTube, NicoNico and BiliBili. It is a modified version of PipePipe with a refreshed interface built with Jetpack Compose and Material 3, plus a new name and icon.
 
 > StreamPipe is an unofficial app. It is not affiliated with or endorsed by YouTube, Google, NicoNico, BiliBili, PipePipe or NewPipe.
