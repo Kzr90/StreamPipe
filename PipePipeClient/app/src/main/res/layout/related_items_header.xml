@@ -21,6 +21,11 @@
 
     <androidx.appcompat.widget.SwitchCompat
         android:id="@+id/autoplay_switch"
+        android:minHeight="40dp"
+        android:thumb="@drawable/pp_switch_thumb"
+        app:track="@drawable/pp_switch_track"
+        app:switchMinWidth="36dp"
+        app:switchPadding="10dp"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_marginEnd="16dp"

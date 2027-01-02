@@ -38,6 +38,7 @@ import android.view.KeyEvent;
 import android.view.LayoutInflater;
 import android.view.Menu;
 import android.view.MenuItem;
+import org.schabi.newpipe.settings.tabs.Tab;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.*;
@@ -211,6 +212,7 @@ public class MainActivity extends AppCompatActivity {
             @Override
             public void onDrawerOpened(final View drawerView) {
                 lastService = ServiceHelper.getSelectedServiceId(MainActivity.this);
+                highlightCurrentTab();
             }
 
             @Override
@@ -360,19 +362,55 @@ public class MainActivity extends AppCompatActivity {
 
     private void setupDrawerHeader() {
         drawerHeaderBinding.drawerHeaderActionButton.setOnClickListener(view -> toggleServices());
+    }
 
-        // If the current app name is bigger than the default "NewPipe" (7 chars),
-        // let the text view grow a little more as well.
-        if (getString(R.string.app_name).length() > "NewPipe".length()) {
-            final ViewGroup.LayoutParams layoutParams =
-                    drawerHeaderBinding.drawerHeaderNewpipeTitle.getLayoutParams();
-            layoutParams.width = ViewGroup.LayoutParams.WRAP_CONTENT;
-            drawerHeaderBinding.drawerHeaderNewpipeTitle.setLayoutParams(layoutParams);
-            drawerHeaderBinding.drawerHeaderNewpipeTitle.setMaxLines(2);
-            drawerHeaderBinding.drawerHeaderNewpipeTitle.setMinWidth(getResources()
-                    .getDimensionPixelSize(R.dimen.drawer_header_newpipe_title_default_width));
-            drawerHeaderBinding.drawerHeaderNewpipeTitle.setMaxWidth(getResources()
-                    .getDimensionPixelSize(R.dimen.drawer_header_newpipe_title_max_width));
+    /** Highlights the drawer entry that matches the main page tab on screen. */
+    private void highlightCurrentTab() {
+        final Fragment fragment = getSupportFragmentManager()
+                .findFragmentById(R.id.fragment_holder);
+        if (servicesShown || !(fragment instanceof MainFragment)) {
+            return;
+        }
+        final Tab tab = ((MainFragment) fragment).getCurrentTab();
+        Integer itemId = null;
+        if (tab instanceof Tab.SubscriptionsTab) {
+            itemId = ITEM_ID_SUBSCRIPTIONS;
+        } else if (tab instanceof Tab.FeedTab) {
+            itemId = ITEM_ID_FEED;
+        } else if (tab instanceof Tab.BookmarksTab) {
+            itemId = ITEM_ID_BOOKMARKS;
+        } else if (tab instanceof Tab.HistoryTab) {
+            itemId = ITEM_ID_HISTORY;
+        } else if (tab instanceof Tab.KioskTab || tab instanceof Tab.DefaultKioskTab) {
+            try {
+                final int serviceId = ServiceHelper.getSelectedServiceId(this);
+                final StreamingService service = NewPipe.getService(serviceId);
+                String kiosk = null;
+                if (tab instanceof Tab.DefaultKioskTab) {
+                    kiosk = service.getKioskList().getDefaultKioskId();
+                } else if (((Tab.KioskTab) tab).getKioskServiceId() == serviceId) {
+                    kiosk = ((Tab.KioskTab) tab).getKioskId();
+                }
+                int index = 0;
+                for (final String available : service.getKioskList().getAvailableKiosks()) {
+                    if (available.equals(kiosk)) {
+                        itemId = index;
+                    }
+                    index++;
+                }
+            } catch (final ExtractionException e) {
+                Log.w(TAG, "Could not highlight the current kiosk", e);
+            }
+        }
+
+        final Menu menu = drawerLayoutBinding.navigation.getMenu();
+        for (int i = 0; i < menu.size(); i++) {
+            final MenuItem item = menu.getItem(i);
+            if (item.getGroupId() == R.id.menu_tabs_group) {
+                final boolean current = itemId != null && item.getItemId() == itemId;
+                item.setCheckable(current);
+                item.setChecked(current);
+            }
         }
     }
 

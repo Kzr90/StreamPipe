@@ -4,19 +4,29 @@ import static org.schabi.newpipe.MainActivity.DEBUG;
 
 import android.app.Activity;
 import android.content.Context;
-import android.content.DialogInterface;
+import android.graphics.Color;
+import android.graphics.drawable.Drawable;
+import android.graphics.drawable.GradientDrawable;
 import android.os.Build;
 import android.util.Log;
+import android.util.TypedValue;
+import android.view.Gravity;
 import android.view.View;
+import android.widget.LinearLayout;
+import android.widget.ScrollView;
 import android.widget.TextView;
 
 import androidx.annotation.NonNull;
-import androidx.appcompat.app.AlertDialog;
+import androidx.appcompat.content.res.AppCompatResources;
+import androidx.core.content.ContextCompat;
 import androidx.fragment.app.Fragment;
 import androidx.lifecycle.DefaultLifecycleObserver;
 import androidx.lifecycle.Lifecycle;
 import androidx.lifecycle.LifecycleOwner;
 import androidx.preference.PreferenceManager;
+
+import com.google.android.material.bottomsheet.BottomSheetBehavior;
+import com.google.android.material.bottomsheet.BottomSheetDialog;
 
 import org.schabi.newpipe.App;
 import org.schabi.newpipe.R;
@@ -46,7 +56,7 @@ public final class InfoItemDialog {
      * To circumvent this, an {@link AlertDialog.Builder} is used in the constructor.
      * Its result is stored in this class variable to allow access via the {@link #show()} method.
      */
-    private final AlertDialog dialog;
+    private final BottomSheetDialog dialog;
 
     private InfoItemDialog(@NonNull final Activity activity,
                            @NonNull final Fragment fragment,
@@ -68,24 +78,52 @@ public final class InfoItemDialog {
             detailsView.setVisibility(View.GONE);
         }
 
-        // Get the entry's descriptions which are displayed in the dialog
-        final String[] items = entries.stream()
-                .map(entry -> entry.getString(activity)).toArray(String[]::new);
+        // Rows are built with the activity's context so that they follow the app theme.
+        final LinearLayout list = new LinearLayout(activity);
+        list.setOrientation(LinearLayout.VERTICAL);
+        list.setPadding(0, dp(activity, 8), 0, dp(activity, 12));
+        list.addView(bannerView);
 
-        // Call an entry's action / onClick method when the entry is selected.
-        final DialogInterface.OnClickListener action = (d, index) -> {
-            if (fragment.getView() == null
-                    || !fragment.getViewLifecycleOwner().getLifecycle().getCurrentState()
-                    .isAtLeast(Lifecycle.State.STARTED)) {
-                return;
+        dialog = new BottomSheetDialog(activity);
+
+        View blockRow = null;
+        for (final StreamDialogEntry entry : entries) {
+            final View row = createRow(activity, entry);
+            row.setOnClickListener(v -> {
+                dialog.dismiss();
+                if (fragment.getView() == null
+                        || !fragment.getViewLifecycleOwner().getLifecycle().getCurrentState()
+                        .isAtLeast(Lifecycle.State.STARTED)) {
+                    return;
+                }
+                entry.action.onClick(fragment, info);
+            });
+            // Blocking a channel goes last, away from the everyday actions.
+            if (entry.resource == R.string.add_to_filter_list) {
+                blockRow = row;
+            } else {
+                list.addView(row);
             }
-            entries.get(index).action.onClick(fragment, info);
-        };
+        }
+        if (blockRow != null) {
+            list.addView(blockRow);
+        }
 
-        dialog = new AlertDialog.Builder(activity)
-                .setCustomTitle(bannerView)
-                .setItems(items, action)
-                .create();
+        final TypedValue background = new TypedValue();
+        activity.getTheme().resolveAttribute(android.R.attr.windowBackground, background, true);
+        final GradientDrawable shape = new GradientDrawable();
+        shape.setColor(background.resourceId != 0
+                ? ContextCompat.getColor(activity, background.resourceId) : background.data);
+        final float radius = dp(activity, 24);
+        shape.setCornerRadii(new float[]{radius, radius, radius, radius, 0, 0, 0, 0});
+
+        final ScrollView scroll = new ScrollView(activity);
+        scroll.setBackground(shape);
+        scroll.addView(list);
+        dialog.setContentView(scroll);
+        ((View) scroll.getParent()).setBackgroundColor(Color.TRANSPARENT);
+        dialog.getBehavior().setSkipCollapsed(true);
+        dialog.getBehavior().setState(BottomSheetBehavior.STATE_EXPANDED);
 
         final Lifecycle viewLifecycle = fragment.getViewLifecycleOwner().getLifecycle();
         viewLifecycle.addObserver(new DefaultLifecycleObserver() {
@@ -100,6 +138,70 @@ public final class InfoItemDialog {
 
     public void show() {
         dialog.show();
+    }
+
+    private static int dp(final Context context, final int value) {
+        return Math.round(value * context.getResources().getDisplayMetrics().density);
+    }
+
+    private static View createRow(final Activity activity, final StreamDialogEntry entry) {
+        final TextView row = new TextView(activity);
+        final boolean block = entry.resource == R.string.add_to_filter_list;
+        final TypedValue value = new TypedValue();
+        activity.getTheme().resolveAttribute(android.R.attr.textColorPrimary, value, true);
+        final int color = block ? 0xFFE53935 : value.resourceId != 0
+                ? ContextCompat.getColor(activity, value.resourceId) : value.data;
+
+        row.setText(entry.getString(activity));
+        row.setTextColor(color);
+        row.setTextSize(15);
+        row.setGravity(Gravity.CENTER_VERTICAL);
+        row.setMinHeight(dp(activity, 44));
+        row.setPadding(dp(activity, 20), 0, dp(activity, 20), 0);
+        row.setCompoundDrawablePadding(dp(activity, 18));
+
+        final Drawable icon = AppCompatResources.getDrawable(activity, iconFor(entry.resource));
+        if (icon != null) {
+            final Drawable tinted = icon.mutate();
+            tinted.setTint(color);
+            tinted.setBounds(0, 0, dp(activity, 22), dp(activity, 22));
+            row.setCompoundDrawablesRelative(tinted, null, null, null);
+        }
+
+        activity.getTheme()
+                .resolveAttribute(android.R.attr.selectableItemBackground, value, true);
+        row.setBackgroundResource(value.resourceId);
+        row.setFocusable(true);
+        return row;
+    }
+
+    private static int iconFor(final int label) {
+        if (label == R.string.start_here_on_background) {
+            return R.drawable.ic_headset;
+        } else if (label == R.string.start_here_on_popup) {
+            return R.drawable.ic_picture_in_picture;
+        } else if (label == R.string.download) {
+            return R.drawable.ic_file_download;
+        } else if (label == R.string.add_to_playlist) {
+            return R.drawable.ic_playlist_add;
+        } else if (label == R.string.share) {
+            return R.drawable.ic_share;
+        } else if (label == R.string.open_in_browser) {
+            return R.drawable.ic_language;
+        } else if (label == R.string.show_channel_details) {
+            return R.drawable.ic_person;
+        } else if (label == R.string.add_to_filter_list) {
+            return R.drawable.ic_blocking;
+        } else if (label == R.string.subscribe_to_channel) {
+            return R.drawable.ic_notifications;
+        } else if (label == R.string.delete) {
+            return R.drawable.ic_delete;
+        } else if (label == R.string.mark_as_watched) {
+            return R.drawable.ic_done;
+        } else if (label == R.string.enqueue_stream || label == R.string.enqueue_next_stream) {
+            return R.drawable.ic_playlist_play;
+        }
+        return R.drawable.ic_play_arrow;
     }
 
     /**

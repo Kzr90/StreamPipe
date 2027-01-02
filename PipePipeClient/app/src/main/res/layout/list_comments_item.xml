@@ -5,15 +5,18 @@
     android:id="@+id/itemRoot"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:background="?attr/selectableItemBackground"
+    android:background="@drawable/pp_comment_card"
+    android:layout_marginHorizontal="10dp"
+    android:layout_marginTop="3dp"
+    android:layout_marginBottom="3dp"
     android:clickable="true"
     android:focusable="true"
     android:padding="@dimen/comments_vertical_padding">
 
     <com.google.android.material.imageview.ShapeableImageView
         android:id="@+id/itemThumbnailView"
-        android:layout_width="42dp"
-        android:layout_height="42dp"
+        android:layout_width="32dp"
+        android:layout_height="32dp"
         android:layout_alignParentStart="true"
         android:layout_alignParentTop="true"
         android:layout_marginStart="3dp"
@@ -39,6 +42,7 @@
     android:fontFamily="sans-serif-medium"
         android:id="@+id/itemTitleView"
         android:layout_width="match_parent"
+        android:layout_toStartOf="@+id/itemPublishedTime"
         android:layout_height="wrap_content"
         android:layout_alignParentTop="true"
         android:layout_marginBottom="@dimen/video_item_search_image_right_margin"
@@ -55,7 +59,7 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_below="@id/itemTitleView"
-        android:layout_marginBottom="@dimen/channel_item_description_to_details_margin"
+        android:layout_marginBottom="0dp"
         android:layout_toEndOf="@+id/itemThumbnailView"
         android:textAppearance="?android:attr/textAppearanceLarge"
         android:textSize="@dimen/comment_item_content_text_size"
@@ -64,6 +68,7 @@
 
     <ImageView
         android:id="@+id/detail_thumbs_up_img_view"
+        android:layout_marginTop="6dp"
         android:layout_width="@dimen/video_item_detail_like_image_width"
         android:layout_height="@dimen/video_item_detail_like_image_height"
         android:layout_below="@id/itemCommentContentView"
@@ -73,6 +78,7 @@
 
     <org.schabi.newpipe.views.NewPipeTextView
         android:id="@+id/detail_thumbs_up_count_view"
+        android:layout_marginTop="6dp"
         android:layout_width="wrap_content"
         android:layout_height="@dimen/video_item_detail_like_image_height"
         android:layout_below="@id/itemCommentContentView"
@@ -86,6 +92,7 @@
 
     <ImageView
         android:id="@+id/detail_heart_image_view"
+        android:layout_marginTop="6dp"
         android:layout_width="@dimen/video_item_detail_heart_image_size"
         android:layout_height="@dimen/video_item_detail_heart_image_size"
         android:layout_below="@id/itemCommentContentView"
@@ -128,9 +135,9 @@
         android:id="@+id/itemPublishedTime"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:layout_below="@id/itemCommentContentView"
-        android:layout_marginStart="12dp"
-        android:layout_toEndOf="@id/detail_heart_image_view"
+        android:layout_alignParentTop="true"
+        android:layout_alignParentEnd="true"
+        android:layout_marginStart="8dp"
         android:lines="1"
         android:textAppearance="?android:attr/textAppearanceSmall"
         android:textSize="@dimen/video_item_search_upload_date_text_size"
@@ -143,7 +150,7 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_below="@id/detail_thumbs_up_img_view"
-        android:layout_marginTop="4dp"
+        android:layout_marginTop="10dp"
         android:layout_toEndOf="@+id/itemThumbnailView"
         android:background="@drawable/pp_button_tonal"
         android:gravity="start|center_vertical"
@@ -159,23 +166,23 @@
         tools:visibility="visible" />
 
     <Button
-    android:textAllCaps="false"
         android:id="@+id/itemContentReplyButton"
         style="?android:attr/borderlessButtonStyle"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_below="@id/itemContentPictureButton"
-        android:layout_marginTop="4dp"
-        android:layout_toEndOf="@+id/itemThumbnailView"
-        android:background="@drawable/pp_button_tonal"
-        android:gravity="start|center_vertical"
-        android:layout="@id/detail_heart_image_view"
+        android:layout_width="wrap_content"
+        android:layout_height="28dp"
+        android:layout_below="@id/itemCommentContentView"
+        android:layout_marginStart="12dp"
+        android:layout_toEndOf="@+id/detail_heart_image_view"
+        android:background="?android:attr/selectableItemBackground"
+        android:gravity="center_vertical"
+        android:minWidth="0dp"
         android:minHeight="0dp"
-        android:paddingHorizontal="16dp"
-        android:paddingVertical="6dp"
-        android:textAppearance="?android:attr/textAppearanceLarge"
-        android:textColor="?attr/ppToolbarContentColor"
-        android:textSize="@dimen/file_picker_items_text_size"
+        android:paddingHorizontal="8dp"
+        android:paddingVertical="0dp"
+        android:textAllCaps="false"
+        android:textColor="#E53935"
+        android:textSize="13sp"
+        android:textStyle="bold"
         tools:text="3 replies" />
 
 </RelativeLayout>

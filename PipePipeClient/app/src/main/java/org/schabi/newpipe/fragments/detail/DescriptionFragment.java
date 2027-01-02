@@ -10,6 +10,7 @@ import android.view.View;
 import android.view.ViewGroup;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
+import android.widget.TextView;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
@@ -131,7 +132,9 @@ public class DescriptionFragment extends StateSaverFragment {
         final String buttonLabel = getString(R.string.description_select_disable);
         binding.detailSelectDescriptionButton.setContentDescription(buttonLabel);
         TooltipCompat.setTooltipText(binding.detailSelectDescriptionButton, buttonLabel);
-        binding.detailSelectDescriptionButton.setImageResource(R.drawable.ic_close);
+        binding.detailSelectDescriptionButton.setText(R.string.chip_done);
+        binding.detailSelectDescriptionButton.setCompoundDrawablesRelativeWithIntrinsicBounds(
+                R.drawable.ic_close, 0, 0, 0);
     }
 
     private void disableDescriptionSelection() {
@@ -144,7 +147,9 @@ public class DescriptionFragment extends StateSaverFragment {
         final String buttonLabel = getString(R.string.description_select_enable);
         binding.detailSelectDescriptionButton.setContentDescription(buttonLabel);
         TooltipCompat.setTooltipText(binding.detailSelectDescriptionButton, buttonLabel);
-        binding.detailSelectDescriptionButton.setImageResource(R.drawable.ic_select_all);
+        binding.detailSelectDescriptionButton.setText(R.string.chip_select);
+        binding.detailSelectDescriptionButton.setCompoundDrawablesRelativeWithIntrinsicBounds(
+                R.drawable.ic_select_all, 0, 0, 0);
     }
 
     private void loadDescriptionContent() {
@@ -248,7 +253,7 @@ public class DescriptionFragment extends StateSaverFragment {
                 R.string.metadata_support, streamInfo.getSupportInfo());
         addMetadataItem(inflater, layout, true,
                 R.string.metadata_host, streamInfo.getHost());
-        addMetadataItem(inflater, layout, true,
+        addLinkMetadataItem(inflater, layout,
                 R.string.metadata_thumbnail_url, streamInfo.getThumbnailUrl());
 
         addTagsMetadataItem(inflater, layout);
@@ -279,6 +284,26 @@ public class DescriptionFragment extends StateSaverFragment {
             itemBinding.metadataContentView.setText(content);
         }
 
+        layout.addView(itemBinding.getRoot());
+    }
+
+    private void addLinkMetadataItem(final LayoutInflater inflater,
+                                     final LinearLayout layout,
+                                     @StringRes final int type,
+                                     @Nullable final String url) {
+        if (isBlank(url)) {
+            return;
+        }
+        final ItemMetadataBinding itemBinding
+                = ItemMetadataBinding.inflate(inflater, layout, false);
+        itemBinding.metadataTypeView.setText(type);
+        itemBinding.metadataContentView.setText(R.string.chip_open_link);
+        itemBinding.metadataContentView.setOnClickListener(
+                v -> ShareUtils.openUrlInBrowser(requireContext(), url));
+        itemBinding.metadataContentView.setOnLongClickListener(v -> {
+            ShareUtils.copyToClipboard(requireContext(), url);
+            return true;
+        });
         layout.addView(itemBinding.getRoot());
     }
 

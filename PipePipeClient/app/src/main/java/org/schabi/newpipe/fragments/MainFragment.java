@@ -198,6 +198,15 @@ public class MainFragment extends BaseFragment
     // Tabs
     //////////////////////////////////////////////////////////////////////////*/
 
+    @Nullable
+    public Tab getCurrentTab() {
+        if (binding == null) {
+            return null;
+        }
+        final int position = binding.pager.getCurrentItem();
+        return position < tabsList.size() ? tabsList.get(position) : null;
+    }
+
     private void setupTabs() {
         tabsList.clear();
         tabsList.addAll(tabsManager.getTabs());

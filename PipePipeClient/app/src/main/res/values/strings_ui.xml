@@ -18,4 +18,18 @@
     <string name="about_credits_title" translatable="false">Credits</string>
     <string name="about_credits" translatable="false">StreamPipe is a modified version of PipePipe 5.7.1 by InfinityLoop1308 and contributors, which is based on NewPipe by Team NewPipe and contributors.\n\nModified in 2026: new interface, name and icon.\n\nFree software under the GNU General Public License v3.0, without any warranty.</string>
     <string name="about_original_source" translatable="false">Original source code</string>
+    <string name="chip_save" translatable="false">Save</string>
+    <string name="chip_browser" translatable="false">Browser</string>
+    <string name="chip_timer" translatable="false">Timer</string>
+    <string name="chip_cast" translatable="false">Cast</string>
+    <string name="settings_group_playback" translatable="false">Playback</string>
+    <string name="settings_group_look" translatable="false">Look and content</string>
+    <string name="settings_group_data" translatable="false">Your data</string>
+    <string name="settings_group_extras" translatable="false">Extras</string>
+    <string name="chip_select" translatable="false">Select</string>
+    <string name="chip_done" translatable="false">Done</string>
+    <string name="chip_open_link" translatable="false">Open link</string>
+    <string name="chip_subscribe" translatable="false">Subscribe</string>
+    <string name="chip_subscribed" translatable="false">Subscribed</string>
+    <string name="chip_subscribe_failed" translatable="false">Could not update subscription</string>
 </resources>

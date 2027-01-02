@@ -19,16 +19,16 @@
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="@dimen/drawer_header_padding_top"
+        android:layout_marginTop="8dp"
         android:fitsSystemWindows="true"
         android:gravity="bottom"
-        android:minHeight="@dimen/drawer_header_content_min_height"
+        android:minHeight="92dp"
         android:orientation="vertical"
         app:layout_constraintTop_toTopOf="parent">
 
         <LinearLayout
             android:layout_width="match_parent"
-            android:layout_height="72dp"
+            android:layout_height="56dp"
             android:layout_marginStart="16dp"
             android:layout_marginEnd="16dp"
             android:gravity="center"
@@ -36,16 +36,17 @@
             tools:ignore="UseCompoundDrawables">
 
             <ImageView
-                android:layout_width="@dimen/drawer_header_newpipe_icon_size"
-                android:layout_height="@dimen/drawer_header_newpipe_icon_size"
+                android:layout_width="40dp"
+                android:layout_height="40dp"
                 android:layout_marginEnd="@dimen/drawer_header_newpipe_icon_title_space"
                 app:srcCompat="@mipmap/ic_launcher"
                 tools:ignore="ContentDescription" />
 
             <org.schabi.newpipe.views.NewPipeTextView
                 android:id="@+id/drawer_header_newpipe_title"
-                android:layout_width="@dimen/drawer_header_newpipe_title_default_width"
+                android:layout_width="0dp"
                 android:layout_height="match_parent"
+                android:layout_weight="1"
                 android:layout_marginEnd="@dimen/drawer_header_newpipe_icon_title_space"
                 android:ellipsize="end"
                 android:gravity="start|center_vertical"
@@ -53,8 +54,8 @@
                 android:text="@string/app_name"
                 android:textColor="@color/drawer_header_font_color"
                 android:textStyle="bold"
-                app:autoSizeMaxTextSize="@dimen/drawer_header_newpipe_title_max_text_size"
-                app:autoSizeMinTextSize="@dimen/drawer_header_newpipe_title_min_text_size"
+                app:autoSizeMaxTextSize="24sp"
+                app:autoSizeMinTextSize="16sp"
                 app:autoSizeTextType="uniform"
                 tools:ignore="UnusedAttribute" />
         </LinearLayout>
@@ -62,7 +63,7 @@
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="12dp"
+            android:layout_marginTop="4dp"
             android:background="@drawable/drawer_header_bottom_background"
             android:gravity="center"
             android:orientation="horizontal"

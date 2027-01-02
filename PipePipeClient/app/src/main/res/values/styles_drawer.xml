@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="PpDrawerOverlay" parent="">
+        <item name="listPreferredItemHeightSmall">42dp</item>
+    </style>
+</resources>

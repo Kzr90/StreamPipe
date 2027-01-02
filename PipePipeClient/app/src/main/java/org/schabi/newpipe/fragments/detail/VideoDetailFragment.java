@@ -30,6 +30,10 @@ import android.widget.RelativeLayout;
 import android.widget.LinearLayout;
 
 import android.widget.Toast;
+import org.schabi.newpipe.database.subscription.SubscriptionEntity;
+import org.schabi.newpipe.local.subscription.SubscriptionManager;
+import org.schabi.newpipe.util.ExtractorHelper;
+import android.widget.TextView;
 import androidx.annotation.AttrRes;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
@@ -230,6 +234,8 @@ public final class VideoDetailFragment
     private Disposable currentWorker;
     @NonNull
     private final CompositeDisposable disposables = new CompositeDisposable();
+    private Disposable subscribeMonitor;
+    private Disposable subscribeAction;
     @Nullable
     private Disposable positionSubscriber = null;
     private Disposable submitSegmentSubscriber;
@@ -478,6 +484,7 @@ public final class VideoDetailFragment
     @Override
     public void onDestroyView() {
         super.onDestroyView();
+        clearSubscribeButton();
         binding = null;
     }
 
@@ -692,16 +699,15 @@ public final class VideoDetailFragment
     }
 
     private void toggleTitleAndSecondaryControls() {
-        if (binding.detailSecondaryControlPanel.getVisibility() == View.GONE) {
+        // The action row is always visible; tapping the title only expands it.
+        if (binding.detailVideoTitleView.getMaxLines() == 1) {
             binding.detailVideoTitleView.setMaxLines(10);
             animateRotation(binding.detailToggleSecondaryControlsView,
                     Player.DEFAULT_CONTROLS_DURATION, 180);
-            binding.detailSecondaryControlPanel.setVisibility(View.VISIBLE);
         } else {
             binding.detailVideoTitleView.setMaxLines(1);
             animateRotation(binding.detailToggleSecondaryControlsView,
                     Player.DEFAULT_CONTROLS_DURATION, 0);
-            binding.detailSecondaryControlPanel.setVisibility(View.GONE);
         }
         // view pager height has changed, update the tab layout
         updateTabLayoutVisibility();
@@ -848,6 +854,88 @@ public final class VideoDetailFragment
 //            }
             return false;
         };
+    }
+
+    private void clearSubscribeButton() {
+        if (subscribeMonitor != null) {
+            subscribeMonitor.dispose();
+        }
+        if (subscribeAction != null) {
+            subscribeAction.dispose();
+        }
+        if (binding != null && binding.detailSubscribeButton != null) {
+            binding.detailSubscribeButton.setVisibility(View.GONE);
+        }
+    }
+
+    private void setupSubscribeButton(@NonNull final StreamInfo info) {
+        clearSubscribeButton();
+        if (binding.detailSubscribeButton == null || isEmpty(info.getUploaderUrl())) {
+            return;
+        }
+        monitorSubscribeButton(new SubscriptionManager(requireContext()),
+                info.getServiceId(), info.getUploaderUrl());
+    }
+
+    private void monitorSubscribeButton(@NonNull final SubscriptionManager manager,
+                                        final int serviceId,
+                                        @NonNull final String url) {
+        if (subscribeMonitor != null) {
+            subscribeMonitor.dispose();
+        }
+        subscribeMonitor = manager.subscriptionTable()
+                .getSubscriptionFlowable(serviceId, url)
+                .subscribeOn(Schedulers.io())
+                .observeOn(AndroidSchedulers.mainThread())
+                .subscribe(entities -> showSubscribeState(manager, serviceId, url,
+                        !entities.isEmpty()), error -> clearSubscribeButton());
+    }
+
+    private void showSubscribeState(@NonNull final SubscriptionManager manager,
+                                    final int serviceId,
+                                    @NonNull final String url,
+                                    final boolean subscribed) {
+        if (binding == null || binding.detailSubscribeButton == null) {
+            return;
+        }
+        final TextView button = binding.detailSubscribeButton;
+        button.setText(subscribed ? R.string.chip_subscribed : R.string.chip_subscribe);
+        button.setBackgroundResource(subscribed
+                ? R.drawable.pp_button_tonal : R.drawable.pp_subscribe_red);
+        if (subscribed) {
+            button.setTextColor(binding.detailUploaderTextView.getTextColors());
+        } else {
+            button.setTextColor(android.graphics.Color.WHITE);
+        }
+        button.setEnabled(true);
+        button.setVisibility(View.VISIBLE);
+        button.setOnClickListener(v -> {
+            button.setEnabled(false);
+            if (subscribed) {
+                subscribeAction = manager.deleteSubscription(serviceId, url)
+                        .subscribe(() -> { }, error -> onSubscribeFailed(button));
+            } else {
+                subscribeAction = ExtractorHelper.getChannelInfo(serviceId, url, false)
+                        .subscribeOn(Schedulers.io())
+                        .observeOn(Schedulers.io())
+                        .map(channel -> {
+                            manager.insertSubscription(SubscriptionEntity.from(channel), channel);
+                            return channel.getUrl();
+                        })
+                        .observeOn(AndroidSchedulers.mainThread())
+                        .subscribe(channelUrl ->
+                                        monitorSubscribeButton(manager, serviceId, channelUrl),
+                                error -> onSubscribeFailed(button));
+            }
+        });
+    }
+
+    private void onSubscribeFailed(@NonNull final TextView button) {
+        button.setEnabled(true);
+        if (getContext() != null) {
+            Toast.makeText(getContext(), R.string.chip_subscribe_failed, Toast.LENGTH_SHORT)
+                    .show();
+        }
     }
 
     private void initThumbnailViews(@NonNull final StreamInfo info) {
@@ -2003,6 +2091,7 @@ public final class VideoDetailFragment
         boolean shouldEllipsize = prefs.getBoolean(activity.getString(R.string.auto_ellipsize_key), false);
 
         super.showLoading();
+        clearSubscribeButton();
 
         //if data is already cached, transition from VISIBLE -> INVISIBLE -> VISIBLE is not required
         if (!ExtractorHelper.isCached(serviceId, url, InfoItem.InfoType.STREAM)) {
@@ -2128,7 +2217,7 @@ public final class VideoDetailFragment
         binding.detailTitleRootLayout.setClickable(true);
         binding.detailToggleSecondaryControlsView.setRotation(0);
         binding.detailToggleSecondaryControlsView.setVisibility(View.VISIBLE);
-        binding.detailSecondaryControlPanel.setVisibility(View.GONE);
+        binding.detailSecondaryControlPanel.setVisibility(View.VISIBLE);
 
         sortedVideoStreams = VideoStreamSelector.getSortedStreamVideosList(
                 activity,
@@ -2140,6 +2229,7 @@ public final class VideoDetailFragment
                 .getDefaultResolutionIndex(activity, sortedVideoStreams);
         updateProgressInfo(info);
         initThumbnailViews(info);
+        setupSubscribeButton(info);
 
         // Swap in DeArrow's honest title and thumbnail, if the user opted in. This must come
         // after initThumbnailViews, which loads the uploader's thumbnail: the original URL is

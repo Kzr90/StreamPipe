@@ -14,6 +14,8 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.animation.expandVertically
 import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -35,6 +37,7 @@ import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
+import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.darkColorScheme
@@ -285,14 +288,14 @@ private fun FilterCard(
         Card(
             modifier = Modifier
                 .fillMaxWidth()
-                .fillMaxHeight(0.8f)
+                .heightIn(max = 560.dp)
                 .padding(horizontal = 16.dp),
             elevation = CardDefaults.cardElevation(defaultElevation = 8.dp),
             colors = CardDefaults.cardColors(
                 containerColor = MaterialTheme.colorScheme.surface
             )
         ) {
-            Column(modifier = Modifier.fillMaxSize()) {
+            Column(modifier = Modifier.fillMaxWidth()) {
                 IntegratedServiceHeader(
                     serviceIds = serviceIds,
                     selectedServiceId = state.serviceId,
@@ -310,10 +313,10 @@ private fun FilterCard(
 
                 Column(
                     modifier = Modifier
-                        .weight(1f)
+                        .weight(1f, fill = false)
                         .fillMaxWidth()
                         .verticalScroll(rememberScrollState())
-                        .padding(24.dp)
+                        .padding(horizontal = 16.dp, vertical = 10.dp)
                 ) {
                     FilterContent(
                         state = state,
@@ -346,7 +349,7 @@ private fun FilterCard(
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .padding(12.dp),
+                        .padding(horizontal = 12.dp, vertical = 4.dp),
                     horizontalArrangement = Arrangement.spacedBy(12.dp, Alignment.End)
                 ) {
                     OutlinedButton(onClick = {
@@ -405,7 +408,7 @@ private fun IntegratedServiceHeader(
                 Box(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .padding(horizontal = 24.dp, vertical = 16.dp),
+                        .padding(horizontal = 24.dp, vertical = 10.dp),
                     contentAlignment = Alignment.Center
                 ) {
                     Row(
@@ -505,45 +508,33 @@ private fun FilterContent(
     Column(modifier = Modifier.fillMaxWidth()) {
         Text(
             text = stringResource(R.string.search_type),
-            style = MaterialTheme.typography.titleMedium,
-            modifier = Modifier.padding(bottom = 8.dp)
+            style = MaterialTheme.typography.labelLarge,
+            color = MaterialTheme.colorScheme.onSurfaceVariant
         )
 
-        state.contentFilters.forEach { contentFilter ->
-            val isSelected = state.selectedContentFilterId == contentFilter.identifier
-            Surface(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .clickable { onContentFilterChange(contentFilter.identifier) },
-                color = if (isSelected) {
-                    MaterialTheme.colorScheme.primaryContainer
-                } else {
-                    MaterialTheme.colorScheme.surface
-                }
-            ) {
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    RadioButton(
-                        selected = isSelected,
-                        onClick = { onContentFilterChange(contentFilter.identifier) }
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .horizontalScroll(rememberScrollState()),
+            horizontalArrangement = Arrangement.spacedBy(6.dp)
+        ) {
+            state.contentFilters.forEach { contentFilter ->
+                val isSelected = state.selectedContentFilterId == contentFilter.identifier
+                FilterChip(
+                    selected = isSelected,
+                    onClick = { onContentFilterChange(contentFilter.identifier) },
+                    label = {
+                        Text(ServiceHelper.getTranslatedFilterString(contentFilter.name, context))
+                    },
+                    colors = FilterChipDefaults.filterChipColors(
+                        selectedContainerColor = MaterialTheme.colorScheme.primaryContainer,
+                        selectedLabelColor = MaterialTheme.colorScheme.onPrimaryContainer
                     )
-                    Text(
-                        text = ServiceHelper.getTranslatedFilterString(contentFilter.name, context),
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = if (isSelected) {
-                            MaterialTheme.colorScheme.onPrimaryContainer
-                        } else {
-                            MaterialTheme.colorScheme.onSurface
-                        },
-                        modifier = Modifier.padding(start = 8.dp)
-                    )
-                }
+                )
             }
         }
 
-        Spacer(modifier = Modifier.height(16.dp))
+        Spacer(modifier = Modifier.height(6.dp))
 
         state.sortGroups.forEach { filterGroup ->
             val groupName = filterGroup.groupName ?: return@forEach
@@ -561,7 +552,7 @@ private fun FilterContent(
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .padding(vertical = 8.dp),
+                        .padding(vertical = 7.dp),
                     horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.CenterVertically
                 ) {
@@ -618,7 +609,6 @@ private fun FilterContent(
                 }
             }
 
-            Spacer(modifier = Modifier.height(8.dp))
         }
     }
 }

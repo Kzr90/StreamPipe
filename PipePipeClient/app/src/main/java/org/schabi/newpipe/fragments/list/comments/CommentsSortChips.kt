@@ -1,11 +1,13 @@
+@file:OptIn(androidx.compose.material3.ExperimentalMaterial3Api::class)
+
 package org.schabi.newpipe.fragments.list.comments
 
 import android.view.View
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.FilterChip
 import androidx.compose.material3.LocalMinimumInteractiveComponentSize
-import androidx.compose.material3.SegmentedButton
-import androidx.compose.material3.SegmentedButtonDefaults
-import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Text
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
@@ -36,11 +38,12 @@ class CommentsSortChips(
         view.setContent {
             PipePipeComposeTheme(view.context) {
                 CompositionLocalProvider(LocalMinimumInteractiveComponentSize provides 0.dp) {
-                    SingleChoiceSegmentedButtonRow(
-                        modifier = Modifier.padding(horizontal = 12.dp, vertical = 2.dp),
+                    Row(
+                        modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
                     ) {
                         orders.forEachIndexed { index, title ->
-                            SegmentedButton(
+                            FilterChip(
                                 selected = index == selected,
                                 onClick = {
                                     if (index != selected) {
@@ -49,10 +52,6 @@ class CommentsSortChips(
                                     }
                                 },
                                 label = { Text(title, fontSize = 12.sp, lineHeight = 16.sp) },
-                                shape = SegmentedButtonDefaults.itemShape(
-                                    index = index,
-                                    count = orders.size,
-                                ),
                             )
                         }
                     }

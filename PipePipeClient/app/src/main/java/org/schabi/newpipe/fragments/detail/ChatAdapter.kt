@@ -102,20 +102,34 @@ class ChatAdapter(private val forceLight: Boolean) :
 
     private class MessageHolder(view: View, private val forceLight: Boolean) :
         RecyclerView.ViewHolder(view) {
+        private val avatar = view.findViewById<ImageView>(R.id.chat_avatar)
+        private val message = view.findViewById<TextView>(R.id.chat_message)
+
         fun bind(item: BulletCommentsInfoItem) {
             val name = item.authorName?.takeIf { it.isNotBlank() }
                 ?: itemView.context.getString(R.string.chat_anonymous)
+            // Custom emoji arrive as codes such as :face-fuchsia-poop-shape: with no image.
+            val raw = item.commentText.orEmpty()
+            val body = raw.replace(CUSTOM_EMOJI, "").trim()
+                .ifEmpty { if (raw.isEmpty()) "" else "\uD83D\uDE42" }
             val text = SpannableStringBuilder(name)
             text.setSpan(StyleSpan(Typeface.BOLD), 0, name.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
             text.setSpan(
-                ForegroundColorSpan(if (forceLight) 0xFFBBBBBB.toInt() else 0xFF888888.toInt()),
+                ForegroundColorSpan(NAME_COLORS[(name.hashCode() and 0x7FFFFFFF) % NAME_COLORS.size]),
                 0, name.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE,
             )
-            text.append("  ").append(item.commentText.orEmpty())
-            (itemView as TextView).apply {
-                if (forceLight) setTextColor(Color.WHITE)
-                this.text = text
-            }
+            text.append("  ").append(body)
+            if (forceLight) message.setTextColor(Color.WHITE)
+            message.text = text
+            PicassoHelper.loadAvatar(item.authorAvatarUrl).into(avatar)
+        }
+
+        private companion object {
+            val CUSTOM_EMOJI = Regex(":[a-z0-9_]+(?:-[a-z0-9_]+)+:")
+            val NAME_COLORS = intArrayOf(
+                0xFFE57373.toInt(), 0xFF4FA3E3.toInt(), 0xFF4DB6AC.toInt(),
+                0xFFD4932F.toInt(), 0xFFA98BE0.toInt(), 0xFF6FAE5A.toInt(),
+            )
         }
     }
 

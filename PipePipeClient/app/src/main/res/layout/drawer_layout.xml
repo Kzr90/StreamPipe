@@ -7,4 +7,6 @@
     android:layout_gravity="start"
     android:background="?android:attr/windowBackground"
     android:orientation="vertical"
+    android:theme="@style/PpDrawerOverlay"
+    app:itemBackground="@drawable/pp_drawer_item"
     app:headerLayout="@layout/drawer_header" />

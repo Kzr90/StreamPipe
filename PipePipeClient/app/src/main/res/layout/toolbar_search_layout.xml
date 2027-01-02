@@ -4,7 +4,8 @@
     xmlns:tools="http://schemas.android.com/tools"
     android:layoutDirection="ltr"
     android:layout_width="match_parent"
-    android:layout_height="?attr/actionBarSize"
+    android:layout_height="36dp"
+    android:layout_gravity="center_vertical"
     android:background="@drawable/pp_search_field"
     tools:background="?attr/colorPrimary">
 
@@ -13,9 +14,11 @@
         android:layout_width="match_parent"
         android:layout_height="match_parent"
         android:layout_gravity="center_vertical"
-        android:layout_marginTop="4dp"
-        android:layout_marginRight="48dp"
-        android:layout_marginBottom="4dp"
+        android:layout_marginRight="40dp"
+        android:gravity="center_vertical"
+        android:paddingTop="0dp"
+        android:paddingBottom="0dp"
+        android:textSize="16sp"
         android:background="@null"
         android:paddingStart="16dp"
         android:focusable="true"
@@ -31,10 +34,10 @@
 
     <FrameLayout
         android:id="@+id/toolbar_search_filter"
-        android:layout_width="48dp"
-        android:layout_height="48dp"
+        android:layout_width="40dp"
+        android:layout_height="36dp"
         android:layout_gravity="right|center_vertical"
-        android:layout_marginRight="48dp"
+        android:layout_marginRight="40dp"
         android:contentDescription="@string/filter"
         android:focusable="true"
         android:visibility="gone"
@@ -48,8 +51,8 @@
 
         <ImageView
             android:id="@+id/toolbar_search_filter_icon"
-            android:layout_width="24dp"
-            android:layout_height="24dp"
+            android:layout_width="22dp"
+            android:layout_height="22dp"
             android:layout_gravity="center"
             android:contentDescription="@string/filter"
             android:scaleType="fitCenter"
@@ -60,8 +63,8 @@
 
     <FrameLayout
         android:id="@+id/toolbar_search_submit"
-        android:layout_width="48dp"
-        android:layout_height="48dp"
+        android:layout_width="40dp"
+        android:layout_height="36dp"
         android:layout_gravity="right|center_vertical"
         android:contentDescription="@string/search"
         android:focusable="true"
@@ -76,8 +79,8 @@
 
         <ImageView
             android:id="@+id/toolbar_search_submit_icon"
-            android:layout_width="24dp"
-            android:layout_height="24dp"
+            android:layout_width="22dp"
+            android:layout_height="22dp"
             android:layout_gravity="center"
             android:contentDescription="@string/search"
             android:scaleType="fitCenter"
@@ -88,8 +91,8 @@
 
     <FrameLayout
         android:id="@+id/toolbar_search_clear"
-        android:layout_width="48dp"
-        android:layout_height="48dp"
+        android:layout_width="40dp"
+        android:layout_height="36dp"
         android:layout_gravity="right|center_vertical"
         android:contentDescription="@string/clear"
         android:focusable="true"
@@ -103,8 +106,8 @@
 
         <ImageView
             android:id="@+id/toolbar_search_clear_icon"
-            android:layout_width="24dp"
-            android:layout_height="24dp"
+            android:layout_width="22dp"
+            android:layout_height="22dp"
             android:layout_gravity="center"
             android:contentDescription="@string/search"
             android:scaleType="fitCenter"
