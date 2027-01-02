@@ -14,8 +14,6 @@ StreamPipe is a free and open-source Android app for browsing and playing videos
 - Grouped settings, cleaner side menu and new long-press menu
 - Compact search bar and search filters
 - New name, icon and package name (`com.streampipe.app`)
-- No promotional pop-ups and no in-app update checker
-- Debugging tools removed from the app
 
 ## Requirements
 
